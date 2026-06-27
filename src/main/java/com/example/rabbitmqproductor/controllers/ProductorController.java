@@ -14,10 +14,14 @@ public class ProductorController {
     private final ProductorService productorService;
 
     @PostMapping("/enviar")
-    public ResponseEntity<String> publicarMensaje(@RequestBody AlertaRequest alerta) { // Recibe el
-                                                                                       // objeto, no
-                                                                                       // el String
-        productorService.enviarMensaje(alerta); // Pasa el objeto al servicio
-        return ResponseEntity.ok("Mensaje enviado exitosamente a la cola");
+    public ResponseEntity<String> publicarMensaje(@RequestBody AlertaRequest alerta) {
+        boolean esCritica = productorService.enviarMensaje(alerta);
+
+        if (esCritica) {
+            return ResponseEntity.ok("Alerta crítica enviada a la cola exitosamente.");
+        } else {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.ACCEPTED)
+                    .body("Alerta recibida, pero descartada por no ser crítica.");
+        }
     }
 }
